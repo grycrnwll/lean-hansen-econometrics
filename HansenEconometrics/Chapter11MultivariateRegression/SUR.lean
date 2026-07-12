@@ -1,3 +1,4 @@
+import HansenEconometrics.ProbabilityUtils
 import HansenEconometrics.Chapter4LeastSquaresRegression
 import HansenEconometrics.Chapter8Asymptotics
 import HansenEconometrics.Chapter11MultivariateRegression.Asymptotics
@@ -1033,90 +1034,6 @@ theorem surInformation_nonsing_of_systemAssumption72
       IsUnit (systemPopulationMiddle μ (fun ω => X 0 ω) Sigma⁻¹).det :=
     posDef_det_isUnit _ hInfo_pos
   simpa [surInformation_eq_systemPopulationMiddle X Sigma] using hunit
-
-omit [IsProbabilityMeasure μ] [Fintype n] [DecidableEq n] in
-private theorem integrable_matrix_mul_const
-    {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
-    {F : Ω → Matrix ι κ ℝ} (hF : Integrable F μ)
-    (C : Matrix κ ν ℝ) :
-    Integrable (fun ω => F ω * C) μ := by
-  refine Integrable.of_eval ?_
-  intro i
-  refine Integrable.of_eval ?_
-  intro j
-  simp only [Matrix.mul_apply]
-  exact integrable_finset_sum _ fun l _ =>
-    (Integrable.eval (Integrable.eval hF i) l).mul_const (C l j)
-
-omit [IsProbabilityMeasure μ] [Fintype n] [DecidableEq n] in
-private theorem integral_matrix_mul_const
-    {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
-    {F : Ω → Matrix ι κ ℝ} (hF : Integrable F μ)
-    (C : Matrix κ ν ℝ) :
-    ∫ ω, F ω * C ∂μ = (∫ ω, F ω ∂μ) * C := by
-  have hFC : Integrable (fun ω => F ω * C) μ :=
-    integrable_matrix_mul_const (μ := μ) hF C
-  ext i j
-  calc
-    (∫ ω, F ω * C ∂μ) i j =
-        ∫ ω, (F ω * C) i j ∂μ := by
-          exact integral_apply_apply (μ := μ) (f := fun ω => F ω * C) hFC i j
-    _ = ∫ ω, ∑ l, F ω i l * C l j ∂μ := by
-          simp [Matrix.mul_apply]
-    _ = ∑ l, ∫ ω, F ω i l * C l j ∂μ := by
-          rw [integral_finset_sum]
-          intro l _
-          exact (Integrable.eval (Integrable.eval hF i) l).mul_const (C l j)
-    _ = ∑ l, (∫ ω, F ω i l ∂μ) * C l j := by
-          simp_rw [integral_mul_const]
-    _ = ((∫ ω, F ω ∂μ) * C) i j := by
-          rw [Matrix.mul_apply]
-          refine Finset.sum_congr rfl ?_
-          intro l _
-          rw [← integral_apply_apply (μ := μ) (f := F) hF i l]
-          rfl
-
-omit [IsProbabilityMeasure μ] [Fintype n] [DecidableEq n] in
-private theorem integrable_const_mul_matrix
-    {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
-    (C : Matrix ι κ ℝ) {F : Ω → Matrix κ ν ℝ}
-    (hF : Integrable F μ) :
-    Integrable (fun ω => C * F ω) μ := by
-  refine Integrable.of_eval ?_
-  intro i
-  refine Integrable.of_eval ?_
-  intro j
-  simp only [Matrix.mul_apply]
-  exact integrable_finset_sum _ fun l _ =>
-    (Integrable.eval (Integrable.eval hF l) j).const_mul (C i l)
-
-omit [IsProbabilityMeasure μ] [Fintype n] [DecidableEq n] in
-private theorem integral_const_mul_matrix
-    {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
-    (C : Matrix ι κ ℝ) {F : Ω → Matrix κ ν ℝ}
-    (hF : Integrable F μ) :
-    ∫ ω, C * F ω ∂μ = C * ∫ ω, F ω ∂μ := by
-  have hCF : Integrable (fun ω => C * F ω) μ :=
-    integrable_const_mul_matrix (μ := μ) C hF
-  ext i j
-  calc
-    (∫ ω, C * F ω ∂μ) i j =
-        ∫ ω, (C * F ω) i j ∂μ := by
-          exact integral_apply_apply (μ := μ) (f := fun ω => C * F ω) hCF i j
-    _ = ∫ ω, ∑ l, C i l * F ω l j ∂μ := by
-          simp [Matrix.mul_apply]
-    _ = ∑ l, ∫ ω, C i l * F ω l j ∂μ := by
-          rw [integral_finset_sum]
-          intro l _
-          exact (Integrable.eval (Integrable.eval hF l) j).const_mul (C i l)
-    _ = ∑ l, C i l * ∫ ω, F ω l j ∂μ := by
-          simp_rw [integral_const_mul]
-    _ = (C * ∫ ω, F ω ∂μ) i j := by
-          rw [Matrix.mul_apply]
-          refine Finset.sum_congr rfl ?_
-          intro l _
-          rw [← integral_apply_apply (μ := μ) (f := F) hF l j]
-          rfl
 
 omit [IsProbabilityMeasure μ] [Fintype n] [DecidableEq n] [DecidableEq k]
   [DecidableEq m] in
